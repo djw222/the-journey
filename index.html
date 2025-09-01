@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ALL YOU TALK ABOUT IS MONEY - The Journey</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      background: linear-gradient(135deg, #1a0000 0%, #330000 50%, #000000 100%);
+      color: white;
+      overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+
+    .loading-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      transition: opacity 1s ease;
+    }
+
+    .loading-overlay.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .loader {
+      width: 50px;
+      height: 50px;
+      border: 3px solid rgba(255,255,255,0.3);
+      border-top: 3px solid #ff0000;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: rgba(0,0,0,0.9);
+      backdrop-filter: blur(10px);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .nav-logo {
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #ff0000;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nav-link {
+      color: white;
+      text-decoration: none;
+      transition: color 0.3s ease;
+      cursor: pointer;
+    }
+
+    .nav-link:hover {
+      color: #ff0000;
+    }
+
+    .hero {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 2rem;
+    }
+
+    .hero h1 {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+      background: linear-gradient(45deg, #ff0000, #ffffff, #ff0000);
+      background-size: 200% 200%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: gradient-shift 3s ease-in-out infinite;
+    }
+
+    @keyframes gradient-shift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    .hero p {
+      font-size: 1.5rem;
+      max-width: 600px;
+      margin-bottom: 2rem;
+      opacity: 0.9;
+    }
+
+    .cta-button {
+      padding: 1rem 2rem;
+      background: linear-gradient(45deg, #ff0000, #cc0000);
+      border: none;
+      color: white;
+      font-size: 1.1rem;
+      cursor: pointer;
+      border-radius: 50px;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .cta-button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(255,0,0,0.3);
+    }
+
+    .tracklist {
+      padding: 5rem 2rem;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .tracklist h2 {
+      text-align: center;
+      font-size: 3rem;
+      margin-bottom: 3rem;
+      color: #ff0000;
+    }
+
+    .songs-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 5rem;
+      padding-bottom: 2rem;
+    }
+
+    .song-item {
+      background: rgba(255,255,255,0.05);
+      padding: 1.5rem;
+      border-radius: 15px;
+      border-left: 4px solid #ff0000;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      position: relative;
+      overflow: visible;
+      margin-bottom: 2rem;
+    }
+
+    .song-item:hover {
+      background: rgba(255,0,0,0.1);
+      transform: translateY(-5px);
+      box-shadow: 0 15px 30px rgba(255,0,0,0.2);
+      border-left-color: #fff;
+    }
+
+    .song-item::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, #ff0000, transparent);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .song-item:hover::before {
+      opacity: 1;
+    }
+
+    .song-title {
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: #ff0000;
+      margin-bottom: 0.5rem;
+      transition: color 0.3s ease;
+    }
+
+    .song-item:hover .song-title {
+      color: white;
+    }
+
+    .song-subtitle {
+      font-size: 0.9rem;
+      opacity: 0.7;
+      margin-bottom: 1rem;
+    }
+
+    .release-date {
+      position: absolute;
+      bottom: -40px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.95);
+      color: #ff0000;
+      padding: 10px 18px;
+      border-radius: 25px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      white-space: nowrap;
+      opacity: 0;
+      transition: all 0.4s ease;
+      border: 2px solid #ff0000;
+      z-index: 100;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+    }
+
+    .song-item:hover .release-date {
+      bottom: -35px;
+      opacity: 1;
+    }
+
+    .phase-section {
+      margin: 4rem 0;
+    }
+
+    .phase-header {
+      text-align: center;
+      font-size: 2rem;
+      color: #ff0000;
+      margin-bottom: 2rem;
+      padding: 1rem;
+      background: rgba(255,0,0,0.1);
+      border-radius: 50px;
+      display: inline-block;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .story {
+      padding: 5rem 2rem;
+      max-width: 800px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .story h2 {
+      font-size: 2.5rem;
+      color: #ff0000;
+      margin-bottom: 2rem;
+    }
+
+    .story p {
+      font-size: 1.2rem;
+      line-height: 1.8;
+      opacity: 0.9;
+      margin-bottom: 1.5rem;
+    }
+
+    .downloads {
+      background: rgba(0,0,0,0.5);
+      padding: 4rem 2rem;
+      text-align: center;
+    }
+
+    .downloads h2 {
+      font-size: 2.5rem;
+      color: #ff0000;
+      margin-bottom: 2rem;
+    }
+
+    .download-all-btn {
+      padding: 1rem 2rem;
+      background: linear-gradient(45deg, #ff0000, #cc0000);
+      border: none;
+      color: white;
+      font-size: 1.1rem;
+      cursor: pointer;
+      border-radius: 50px;
+      transition: all 0.3s ease;
+    }
+
+    .download-all-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(255,0,0,0.3);
+    }
+
+    @media (max-width: 768px) {
+      .hero h1 {
+        font-size: 2.5rem;
+      }
+      
+      .nav-links {
+        gap: 1rem;
+      }
+      
+      .songs-container {
+        grid-template-columns: 1fr;
+      }
+      
+      .song-item {
+        padding: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" id="loading">
+    <div class="loader"></div>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="nav" id="nav">
+    <div class="nav-logo">THE JOURNEY</div>
+    <ul class="nav-links">
+      <li><a href="#hero" class="nav-link">Home</a></li>
+      <li><a href="#tracklist" class="nav-link">Tracklist</a></li>
+      <li><a href="#downloads" class="nav-link">Downloads</a></li>
+      <li><a href="#story" class="nav-link">Story</a></li>
+    </ul>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero" id="hero">
+    <h1>ALL YOU TALK ABOUT IS MONEY</h1>
+    <p>40 weeks. 80+ songs. Every Friday. One incredible journey through 2025.</p>
+    <a href="#tracklist" class="cta-button">View Tracklist</a>
+  </section>
+
+  <!-- Tracklist -->
+  <section class="tracklist" id="tracklist">
+    <h2>The Complete Journey</h2>
+    
+    <div class="phase-section">
+      <div class="phase-header">Phase 1: The Grind (September - October 2025)</div>
+      <div class="songs-container">
+        <div class="song-item">
+          <div class="song-title">♪ No retirement</div>
+          <div class="song-subtitle">♪ Locked in</div>
+          <div class="release-date">September 6, 2025</div>
+        </div>
+        <div class="song-item">
+          <div class="song-title">♪ Tear gas</div>
+          <div class="song-subtitle">♪ My turn</div>
+          <div class="release-date">September 13, 2025</div>
+        </div>
+        <div class="song-item">
+          <div class="song-title">♪ Blue</div>
+          <div class="song-subtitle">♪ Stairway</div>
+          <div class="release-date">September 20, 2025</div>
+        </div>
+        <div class="song-item">
+          <div class="song-title">♪ Matrix</div>
+          <div class="song-subtitle">♪ Shouts/Goals</div>
+          <div class="release-date">September 27, 2025</div>
+        </div>
+        <div class="song-item">
+          <div class="song-title">♪ Anti Social</div>
+          <div class="song-subtitle">♪ Tell/Cage</div>
+          <div class="release-date">October 4, 2025</div>
+        </div>
+        <div class="song-item">
+          <div class="song-title">♪ Neighborhood watch</div>
+          <div class="song-subtitle">♪ Nothing</div>
+          <div class="release-date">October 11, 2025</div>
+        </div>
+        <div class="song-item">
+          <div class="song-title">♪ TAKE A PIC</div>
+          <div class="song-subtitle">♪ LIT CITY</div>
+          <div class="release-date">October 18, 2025</div>
+        </div>
+        <div class="song-item">
+          <div class="song-title">♪ ZOMBIE</div>
+          <div class="song-subtitle">♪ TOXICA TAPE</div>
+          <div class="release-date">October 25, 2025</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase-section">
+      <div class="phase-header">Phase 2: The Questioning (November - December 2025)</div>
+      <div class="songs-container">
+        <div class="song-item">
+          <div class="song-title">♪ Be Alone</div>
+          <div class="song-subtitle">♪ Alert</div>
+          <div class="release-date">November 1, 2025</div>
+        </div>
+        <div class="song-item">
+          <div class="song-title">♪ Circus</div>
+          <div class="song-subtitle">♪ The Take Ep</div>
+          <div class="release-date">November 8, 2025</div>
+        </div>
+        <div class="song-item">
+          <div class="song-title">♪ Roadshit</div>
+          <div class="song-subtitle">♪ Nowhere to go</div>
+          <div class="release-date">November 15, 2025</div>
+        </div>
+        <div class="song-item">
+          <div class="song-title">♪ The Experiment Ep</div>
+          <div class="song-subtitle">♪ High af</div>
+          <div class="release-date">November 22, 2025</div>
+        </div>
+        <div class="song-item">
+          <div class="song-title">♪ Wait</div>
+          <div class="song-subtitle">♪ Canvases</div>
+          <div class="release-date">November 29, 2025</div>
+        </div>
+        <div class="song-item">
+          <div class="song-title">♪ Satellite</div>
+          <div class="song-subtitle">♪ Stories</div>
+          <div class="release-date">December 6, 2025</div>
+        </div>
+        <div class="song-item">
+          <div class="song-title">♪ Space Probe</div>
+          <div class="song-subtitle">♪ Angel</div>
+          <div class="release-date">December 13, 2025</div>
+        </div>
+        <div class="song-item">
+          <div class="song-title">♪ Something you want</div>
+          <div class="song-subtitle">♪ Hardwood Floors</div>
+          <div class="release-date">December 20, 2025</div>
+        </div>
+        <div class="song-item">
+          <div class="song-title">♪ Mayor</div>
+          <div class="song-subtitle">♪ Asian</div>
+          <div class="release-date">December 27, 2025</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase-section">
+      <div class="phase-header">Phase 3: The Love (January - February 2026)</div>
+      <div class="songs-container">
+        <div class="song-item">
+          <div class="song-title">♪ Take me</div>
+          <div class="release-date">January 3, 2026</div>
+        </div>
+        <div class="song-item">
+          <div class="song-title">♪ Good Boy Ep</div>
+          <div class="release-date">January 10, 2026</div>
+        </div>
+        <div class="song-item">
+          <div class="song-title">♪ Unhealthy</div>
+          <div class="release-date">January 17, 2026</div>
+        </div>
+        <div class="song-item">
+          <div class="song-title">♪ Prove em wrong</div>
+          <div class="song-subtitle">♪ fighting</div>
+          <div class="release-date">January 24, 2026</div>
+        </div>
+        <div class="song-item">
+          <div class="song-title">♪ Lying</div>
+          <div class="release-date">January 31, 2026</div>
+        </div>
+        <div class="song-item">
+          <div class="song-title">♪ Running</div>
+          <div class="release-date">February 7, 2026</div>
+        </div>
+        <div class="song-item">
+          <div class="song-title">♪ Can it be you¿</div>
+          <div class="song-subtitle">♪ PEW</div>
+          <div class="release-date">February 14, 2026</div>
+        </div>
+        <div class="song-item">
+          <div class="song-title">♪ Demon Angel</div>
+          <div class="release-date">February 21, 2026</div>
+        </div>
+        <div class="song-item">
+          <div class="song-title">♪ Underwater</div>
+          <div class="song-subtitle">♪ SLOW</div>
+          <div class="release-date">February 28, 2026</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase-section">
+      <div class="phase-header">Phase 4: The Opening (March - April 2026)</div>
+      <div class="songs-container">
+        <div class="song-item">
+          <div class="song-title">♪ Soul Mover</div>
+          <div class="release-date">March 7, 2026</div>
+        </div>
+        <div class="song-item">
+          <div class="song-title">♪ DDay Ep</div>
+          <div class="release-date">March 14, 2026</div>
+        </div>
+        <div class="song-item">
+          <div class="song-title">♪ Shocker</div>
+          <div class="song-subtitle">♪ Seashell</div>
+          <div class="release-date">March 21, 2026</div>
+        </div>
+        <div class="song-item">
+          <div class="song-title">♪ Take it back</div>
+          <div class="release-date">April 1, 2026</div>
+        </div>
+        <div class="song-item">
+          <div class="song-title">♪ Cozy days in Denver</div>
+          <div class="release-date">April 4, 2026</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Downloads -->
+  <section class="downloads" id="downloads">
+    <h2>Download The Journey</h2>
+    <p>Get the complete timeline and track your listening progress</p>
+    <button class="download-all-btn" onclick="downloadPlaylist()">Download Playlist Guide</button>
+  </section>
+
+  <!-- Story -->
+  <section class="story" id="story">
+    <h2>The Story Behind The Journey</h2>
+    <div>
+      <p>This isn't just a release schedule - it's a documented transformation. From the money-obsessed survival mentality of "The Grind" to the love and vulnerability of "The Opening," each phase represents a fundamental shift in perspective and artistry.</p>
+      
+      <p>The journey spans four distinct narrative arcs: survival and hustle, self-discovery and questioning, love and human connection, and finally, integrated wisdom. It's more than music - it's a year of life, growth, and artistic evolution distilled into sound.</p>
+
+      <p><em>"The best time to plant a tree was 20 years ago. The second best time is now."</em></p>
+    </div>
+  </section>
+
+  <script>
+    // Page interactions
+    window.addEventListener('load', () => {
+      setTimeout(() => document.getElementById('loading').classList.add('fade-out'), 1500);
+    });
+
+    // Smooth scrolling navigation
+    document.querySelectorAll('.nav-link, .cta-button').forEach(link => {
+      link.addEventListener('click', e => {
+        e.preventDefault();
+        const target = document.querySelector(link.getAttribute('href'));
+        if (target) target.scrollIntoView({behavior:'smooth'});
+      });
+    });
+
+    // Download playlist function
+    function downloadPlaylist() {
+      const playlistData = `ALL YOU TALK ABOUT IS MONEY - 2025 Release Schedule
+
+PHASE 1: THE GRIND (September - October 2025)
+Sep 6: No retirement / Locked in
+Sep 13: Tear gas / My turn  
+Sep 20: Blue / Stairway
+Sep 27: Matrix / Shouts/Goals
+Oct 4: Anti Social / Tell/Cage
+Oct 11: Neighborhood watch / Nothing
+Oct 18: TAKE A PIC / LIT CITY
+Oct 25: ZOMBIE / TOXICA TAPE
+
+PHASE 2: THE QUESTIONING (November - December 2025)
+Nov 1: Be Alone / Alert
+Nov 8: Circus / The Take Ep
+Nov 15: Roadshit / Nowhere to go
+Nov 22: The Experiment Ep / High af
+Nov 29: Wait / Canvases
+Dec 6: Satellite / Stories
+Dec 13: Space Probe / Angel
+Dec 20: Something you want / Hardwood Floors
+Dec 27: Mayor / Asian
+
+PHASE 3: THE LOVE (January - February 2026)
+Jan 3: Take me
+Jan 10: Good Boy Ep
+Jan 17: Unhealthy
+Jan 24: Prove em wrong / fighting
+Jan 31: Lying
+Feb 7: Running
+Feb 14: Can it be you¿ / PEW
+Feb 21: Demon Angel
+Feb 28: Underwater / SLOW
+
+PHASE 4: THE OPENING (March - April 2026)
+Mar 7: Soul Mover
+Mar 14: DDay Ep
+Mar 21: Shocker / Seashell
+Apr 1: Take it back
+Apr 4: Cozy days in Denver
+
+Total: 40 weeks, 80+ songs
+Every Friday release schedule`;
+      
+      const blob = new Blob([playlistData], {type: 'text/plain'});
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'all-you-talk-about-is-money-2025-playlist.txt';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>
